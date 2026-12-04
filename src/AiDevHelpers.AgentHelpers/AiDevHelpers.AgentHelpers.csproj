@@ -5,6 +5,7 @@
     DLLs are copied into this package's lib/ folder by the PackHelperAssemblies target.
   -->
   <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <PackageId>AiDevHelpers.AgentHelpers.Source</PackageId>

@@ -5,7 +5,7 @@
     DLLs are copied into this package's lib/ folder by the PackHelperAssemblies target.
   -->
   <PropertyGroup>
-    <PackageId>AiDevHelpers.AgentHelpers</PackageId>
+    <PackageId>AiDevHelpers.AgentHelpers.Source</PackageId>
     <Description>Agent helpers (core, Anthropic, DeepSeek, OpenSource, Qwen) in one package. All helper assemblies are bundled.</Description>
     <PackageTags>ai;agents;llm;helpers</PackageTags>
     <IsPackable>true</IsPackable>

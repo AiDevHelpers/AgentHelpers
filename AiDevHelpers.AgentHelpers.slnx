@@ -9,8 +9,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AiDevHelpers.AgentHelpers.Core.Tests/AiDevHelpers.AgentHelpers.Core.Tests.csproj" />
-  </Folder>
-  <Folder Name="/Tests/">
     <Project Path="tests/AiDevHelpers.AgentHelpers.Tests/AiDevHelpers.AgentHelpers.Tests.csproj" />
   </Folder>
 </Solution>

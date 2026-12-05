@@ -39,4 +39,12 @@
       <TfmSpecificPackageFile Include="@(HelperAssemblyPath)" PackagePath="lib/$(TargetFramework)/" />
     </ItemGroup>
   </Target>
+
+  <!-- Local feed: copy the packed .nupkg to LocalNugetDir when that folder exists (skipped on CI). -->
+  <PropertyGroup>
+    <LocalNugetDir Condition="'$(LocalNugetDir)' == ''">F:\LocalNuget</LocalNugetDir>
+  </PropertyGroup>
+  <Target Name="CopyToLocalNuget" AfterTargets="Pack" Condition="Exists('$(LocalNugetDir)')">
+    <Copy SourceFiles="@(NuGetPackOutput->WithMetadataValue('Extension', '.nupkg'))" DestinationFolder="$(LocalNugetDir)" />
+  </Target>
 </Project>

@@ -1,4 +1,9 @@
 namespace AiDevHelpers.AgentHelpers.Core.Models;
+/// <summary>
+///     The calling agent's chat session: its id and the title the host gave it (null when untitled).
+/// </summary>
+public sealed record AgentSessionInfo(string SessionId, string? Title);
+
 
 /// <summary>
 ///     Identifies the AI client and model that sent the current MCP request.

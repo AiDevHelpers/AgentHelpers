@@ -40,9 +40,10 @@
     </ItemGroup>
   </Target>
 
-  <!-- Local feed: copy the packed .nupkg to LocalNugetDir when that folder exists (skipped on CI). -->
+  <!-- Local feed: copy the packed .nupkg to LocalNugetDir when that folder exists (skipped on CI).
+       The folder comes from the AIDEV_LOCAL_NUGET environment variable; unset means no local copy. -->
   <PropertyGroup>
-    <LocalNugetDir Condition="'$(LocalNugetDir)' == ''">F:\LocalNuget</LocalNugetDir>
+    <LocalNugetDir Condition="'$(LocalNugetDir)' == '' And '$(AIDEV_LOCAL_NUGET)' != ''">$(AIDEV_LOCAL_NUGET)</LocalNugetDir>
   </PropertyGroup>
   <Target Name="CopyToLocalNuget" AfterTargets="Pack" Condition="Exists('$(LocalNugetDir)')">
     <Copy SourceFiles="@(NuGetPackOutput->WithMetadataValue('Extension', '.nupkg'))" DestinationFolder="$(LocalNugetDir)" />

@@ -4,6 +4,7 @@ using AiDevHelpers.AgentHelpers.DeepSeek;
 using AiDevHelpers.AgentHelpers.OpenSource;
 
 namespace AiDevHelpers.AgentHelpers.Core.Tests;
+
 public sealed class ClaudeSessionInfoTests : IDisposable
 {
     private readonly string _projectDir = Path.Combine(AppContext.BaseDirectory, "claude-session-tests", Guid.NewGuid().ToString("N"));

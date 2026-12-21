@@ -11,7 +11,7 @@ public sealed record AgentSessionInfo(string SessionId, string? Title);
 ///     1. IMcpServer.ClientInfo (from MCP initialize handshake, may be null in stateless mode)
 ///     2. X-Model-Hint / X-LLM-Model request header
 ///     3. User-Agent request header
-///     4. TokenSaverConfig.OllamaModel (when our own Ollama stack is the caller)
+///     4. AiDevHelpersConfig.OllamaModel (when our own Ollama stack is the caller)
 ///     5. Safe-default fallback
 /// </summary>
 public record CallerInfo
@@ -28,7 +28,7 @@ public record CallerInfo
 
     /// <summary>
     ///     Explicit model name hint — from X-Model-Hint header, X-LLM-Model header,
-    ///     or TokenSaverConfig.OllamaModel.  Lower-cased before storage.
+    ///     or AiDevHelpersConfig.OllamaModel.  Lower-cased before storage.
     ///     Examples: "claude-sonnet-4-6", "deepseek-r1", "qwen2.5-coder", "llama3.2"
     /// </summary>
     public string? ModelHint { get; init; }
@@ -56,7 +56,7 @@ public enum DetectionSource
     /// <summary>Identified from User-Agent header.</summary>
     UserAgent,
 
-    /// <summary>Identified from TokenSaverConfig.OllamaModel.</summary>
+    /// <summary>Identified from AiDevHelpersConfig.OllamaModel.</summary>
     OllamaConfig,
 
     /// <summary>No signal matched; using safe defaults.</summary>

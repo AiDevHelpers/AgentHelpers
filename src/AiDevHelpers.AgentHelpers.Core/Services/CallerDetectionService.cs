@@ -108,7 +108,7 @@ public sealed partial class CallerDetectionService : ICallerDetectionService
                 };
             }
 
-            // 5 — TokenSaverConfig.OllamaModel
+            // 5 — AiDevHelpersConfig.OllamaModel
             if (!string.IsNullOrWhiteSpace(_configuredOllamaModel))
             {
                 LogDetectedViaOllamaConfig(_logger, _configuredOllamaModel);

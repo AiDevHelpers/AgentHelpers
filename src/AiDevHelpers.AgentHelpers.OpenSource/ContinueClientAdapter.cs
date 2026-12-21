@@ -39,7 +39,7 @@ public sealed class ContinueClientAdapter : IAgentAdapter
     public string AdaptContext(string rawContext, CallerInfo caller, ContextFormat format)
     {
         string header =
-            "## TokenSaver Context\n" +
+            "## AiDevHelpers Context\n" +
             "> ⚠ Files above 10 K tokens were split or truncated (Continue.dev hard limit).\n" +
             "> Summaries are labelled [SUMMARY — N lines]. Continue will NOT auto-fetch\n" +
             "> missing content — request specific files explicitly if you need more.\n\n";

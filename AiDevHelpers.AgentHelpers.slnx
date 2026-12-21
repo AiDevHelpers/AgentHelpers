@@ -1,14 +1,22 @@
 <Solution>
-  <Folder Name="/src/">
+  <Folder Name="/AgentHelpers/">
     <Project Path="src/AiDevHelpers.AgentHelpers/AiDevHelpers.AgentHelpers.csproj" />
-    <Project Path="src/AiDevHelpers.AgentHelpers.Core/AiDevHelpers.AgentHelpers.Core.csproj" />
-    <Project Path="src/AiDevHelpers.AgentHelpers.Anthropic/AiDevHelpers.AgentHelpers.Anthropic.csproj" />
-    <Project Path="src/AiDevHelpers.AgentHelpers.DeepSeek/AiDevHelpers.AgentHelpers.DeepSeek.csproj" />
-    <Project Path="src/AiDevHelpers.AgentHelpers.OpenSource/AiDevHelpers.AgentHelpers.OpenSource.csproj" />
-    <Project Path="src/AiDevHelpers.AgentHelpers.Qwen/AiDevHelpers.AgentHelpers.Qwen.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/AiDevHelpers.AgentHelpers.Core.Tests/AiDevHelpers.AgentHelpers.Core.Tests.csproj" />
     <Project Path="tests/AiDevHelpers.AgentHelpers.Tests/AiDevHelpers.AgentHelpers.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Core/">
+    <Project Path="src/AiDevHelpers.AgentHelpers.Core/AiDevHelpers.AgentHelpers.Core.csproj" />
+    <Project Path="tests/AiDevHelpers.AgentHelpers.Core.Tests/AiDevHelpers.AgentHelpers.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Anthropic/">
+    <Project Path="src/AiDevHelpers.AgentHelpers.Anthropic/AiDevHelpers.AgentHelpers.Anthropic.csproj" />
+  </Folder>
+  <Folder Name="/DeepSeek/">
+    <Project Path="src/AiDevHelpers.AgentHelpers.DeepSeek/AiDevHelpers.AgentHelpers.DeepSeek.csproj" />
+  </Folder>
+  <Folder Name="/OpenSource/">
+    <Project Path="src/AiDevHelpers.AgentHelpers.OpenSource/AiDevHelpers.AgentHelpers.OpenSource.csproj" />
+  </Folder>
+  <Folder Name="/Qwen/">
+    <Project Path="src/AiDevHelpers.AgentHelpers.Qwen/AiDevHelpers.AgentHelpers.Qwen.csproj" />
   </Folder>
 </Solution>

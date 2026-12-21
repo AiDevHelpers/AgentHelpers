@@ -1,6 +1,6 @@
 # AiDevHelpers.AgentHelpers
 
-Helpers that adapt TokenSaver's concise context to the AI model or client that will read it. The
+Helpers that adapt AiDevHelpers's concise context to the AI model or client that will read it. The
 package is `AiDevHelpers.AgentHelpers`. It bundles five assemblies:
 
 | Assembly | Purpose |
@@ -97,5 +97,5 @@ Every push and PR builds and packs. Pushes to `main` also publish the package to
 that feed.
 
 See [docs/source-reference.md](docs/source-reference.md) for the public types, adapters, and detection
-rules. See [docs/move-from-tokensaver.md](docs/move-from-tokensaver.md) for the history of the move from
-TokenSaver.
+rules. See [docs/move-from-aidevhelpers.md](docs/move-from-aidevhelpers.md) for the history of the move from
+AiDevHelpers.

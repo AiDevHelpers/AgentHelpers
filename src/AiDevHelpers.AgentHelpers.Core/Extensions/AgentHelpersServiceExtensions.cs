@@ -14,7 +14,7 @@ public static class AgentHelpersServiceExtensions
     /// <summary>
     ///     Registers AgentHelpers core services.
     ///     <paramref name="ollamaModelName" /> should be the value of
-    ///     <c>TokenSaverConfig.OllamaModel</c> — it is used as the lowest-priority
+    ///     <c>AiDevHelpersConfig.OllamaModel</c> — it is used as the lowest-priority
     ///     caller detection signal when no MCP ClientInfo or headers are present.
     ///     Usage in Program.cs:
     ///     <code>

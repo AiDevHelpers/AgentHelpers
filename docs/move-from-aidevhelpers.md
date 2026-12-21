@@ -1,13 +1,13 @@
-# Move from TokenSaver
+# Move from AiDevHelpers
 
-The AgentHelpers libraries moved out of `rsperry79/TokenSaver` (`src/AgentHelpers`) into this repo.
+The AgentHelpers libraries moved out of `rsperry79/AiDevHelpers` (`src/AgentHelpers`) into this repo.
 They ship as one NuGet package, `AiDevHelpers.AgentHelpers`.
 
 ## What changed
 
-- **Source:** the five projects moved unchanged at first. Namespaces were `TokenSaver.AgentHelpers.*` and
+- **Source:** the five projects moved unchanged at first. Namespaces were `AiDevHelpers.AgentHelpers.*` and
   were later renamed to `AiDevHelpers.AgentHelpers.*`. Consumers must update their `using` directives.
-- **History:** this repo starts fresh. The TokenSaver commit history was not carried over.
+- **History:** this repo starts fresh. The AiDevHelpers commit history was not carried over.
 - **Packaging:** `src/AiDevHelpers.AgentHelpers` is the only packable project. It references the five
   helper projects with `PrivateAssets="all"` and copies each helper DLL into `lib/net10.0/` through the
   `PackHelperAssemblies` target in `AiDevHelpers.AgentHelpers.csproj`. `SuppressDependenciesWhenPacking`
@@ -17,9 +17,9 @@ They ship as one NuGet package, `AiDevHelpers.AgentHelpers`.
 
 ## Consumers
 
-TokenSaver's `src/Host/TokenSaver.MCP/TokenSaver.MCP.csproj` references
+AiDevHelpers's `src/Host/AiDevHelpers.MCP/AiDevHelpers.MCP.csproj` references
 `AiDevHelpers.AgentHelpers` 1.0.1-alpha instead of the five `ProjectReference`s. CI adds the
-`https://nuget.pkg.github.com/AiDevHelpers/index.json` source with `TOKENSAVER_READ_TOKEN`, which
+`https://nuget.pkg.github.com/AiDevHelpers/index.json` source with `AIDEVHELPERS_READ_TOKEN`, which
 needs `read:packages`.
 
 Local development needs the same source on each machine, with a PAT that has `read:packages`.

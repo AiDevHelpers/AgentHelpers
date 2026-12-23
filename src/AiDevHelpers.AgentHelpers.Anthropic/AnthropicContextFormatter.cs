@@ -22,6 +22,11 @@ namespace AiDevHelpers.AgentHelpers.Anthropic;
 /// </summary>
 internal static class AnthropicContextFormatter
 {
+    private static readonly HashSet<string> HashCommentLanguages = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "bash", "sh", "shell", "zsh", "python", "py", "ruby", "yaml", "yml", "toml", "powershell", "pwsh", "ps1"
+    };
+
     public static string Format(string rawContext, AnthropicVariant variant, ContextFormat format)
     {
         // Apply Haiku pre-processing before splitting so line counts are already reduced
@@ -117,14 +122,14 @@ internal static class AnthropicContextFormatter
     private static string StripCodeComments(string text)
     {
         // Only strip comments inside fenced code blocks (``` ... ```)
-        return Regex.Replace(
-            text,
-            @"```[\w]*\n(.*?)```",
+        return ContextPartParser.CodeFence().Replace(
+            text.ReplaceLineEndings("\n"),
             m =>
             {
-                string inner = Regex.Replace(m.Value, @"(?m)^\s*(//|#)[^\n]*$", "");
-                return Regex.Replace(inner, @"(\r?\n){2,}", "\n");
-            },
-            RegexOptions.Singleline);
+                // "#" starts a comment only in some languages; in C# it is a directive.
+                string marker = HashCommentLanguages.Contains(m.Groups["lang"].Value.Trim()) ? "#(?!!)" : "//";
+                string inner = Regex.Replace(m.Value, $@"(?m)^[ \t]*{marker}[^\n]*$", "");
+                return Regex.Replace(inner, @"\n{2,}", "\n");
+            });
     }
 }

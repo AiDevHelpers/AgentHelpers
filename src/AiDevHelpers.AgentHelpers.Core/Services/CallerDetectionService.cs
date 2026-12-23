@@ -1,6 +1,8 @@
 using AiDevHelpers.AgentHelpers.Core.Contracts;
 using AiDevHelpers.AgentHelpers.Core.Models;
 
+using System.Text.RegularExpressions;
+
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Primitives;
@@ -102,13 +104,13 @@ public sealed partial class CallerDetectionService : ICallerDetectionService
                 LogDetectedViaUserAgent(_logger, ua);
                 return new CallerInfo
                 {
-                    ModelHint = ExtractModelFromUserAgent(ua),
+                    ModelHint = Normalize(ExtractModelFromUserAgent(ua)),
                     UserAgent = ua,
                     Source = DetectionSource.UserAgent
                 };
             }
 
-            // 5 — TokenSaverConfig.OllamaModel
+            // 5 — AiDevHelpersConfig.OllamaModel
             if (!string.IsNullOrWhiteSpace(_configuredOllamaModel))
             {
                 LogDetectedViaOllamaConfig(_logger, _configuredOllamaModel);
@@ -163,9 +165,11 @@ public sealed partial class CallerDetectionService : ICallerDetectionService
         ];
         foreach (string token in knownTokens)
         {
-            if (lower.Contains(token, StringComparison.OrdinalIgnoreCase))
+            // Keep the suffix (e.g. "-r1", "-haiku-4-5") so variant detection still sees it.
+            Match match = Regex.Match(lower, token + @"[a-z0-9._:\-]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            if (match.Success)
             {
-                return token;
+                return match.Value;
             }
         }
 

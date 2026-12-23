@@ -47,7 +47,8 @@ public sealed partial class AgentAdapterRegistry
     /// </summary>
     public IAgentAdapter Resolve(CallerInfo caller)
     {
-        foreach (IAgentAdapter adapter in _adapters)
+        // Stable sort: model adapters first, each kind still in priority order.
+        foreach (IAgentAdapter adapter in _adapters.OrderBy(a => a.Kind == AdapterKind.Model ? 0 : 1))
         {
             if (adapter.CanHandle(caller))
             {

@@ -1,5 +1,6 @@
 using AiDevHelpers.AgentHelpers.Core.Contracts;
-using AiDevHelpers.AgentHelpers.Core.Models;using System.Text.Json;
+using AiDevHelpers.AgentHelpers.Core.Models;
+using System.Text.Json;
 
 namespace AiDevHelpers.AgentHelpers.Anthropic;
 /// <summary>

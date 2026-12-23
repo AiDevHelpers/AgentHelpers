@@ -42,7 +42,7 @@ public sealed class CursorClientAdapter : IAgentAdapter
         // Cursor handles Markdown well; add a note about summary labelling so that if
         // Cursor's own file reader produces different content, it knows a summary was sent.
         string header =
-            "## TokenSaver Context\n" +
+            "## AiDevHelpers Context\n" +
             "> Summaries are labelled [SUMMARY — N lines, full file at path].\n" +
             "> Cursor can re-read any file listed below for full content.\n" +
             "> Prefer full reads over these summaries for files you are actively editing,\n" +

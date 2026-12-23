@@ -172,18 +172,18 @@ internal static class DeepSeekContextFormatter
     {
         // Annotate fenced code blocks that are missing a language identifier
         // by inferring it from the file extension of the nearest path mention.
-        text = Regex.Replace(
-            text,
-            @"```\s*\n((?:(?!```).)*?)```",
+        return ContextPartParser.CodeFence().Replace(
+            text.ReplaceLineEndings("\n"),
             m =>
             {
-                string inner = m.Groups[1].Value;
-                string langHint = InferLanguage(inner);
-                return $"```{langHint}\n{inner}```";
-            },
-            RegexOptions.Singleline);
+                if (!string.IsNullOrWhiteSpace(m.Groups["lang"].Value))
+                {
+                    return m.Value;
+                }
 
-        return text;
+                string inner = m.Groups["body"].Value;
+                return $"```{InferLanguage(inner)}\n{inner}```";
+            });
     }
 
     private static readonly (string Extension, string Language)[] _extensionLanguageMap =
@@ -217,7 +217,8 @@ internal static class DeepSeekContextFormatter
         {
             foreach ((string extension, string language) in _extensionLanguageMap)
             {
-                if (line.Contains(extension, StringComparison.OrdinalIgnoreCase))
+                // The extension must end there, so ".js" does not match "data.json".
+                if (Regex.IsMatch(line, Regex.Escape(extension) + @"(?!\w)", RegexOptions.IgnoreCase))
                 {
                     return language;
                 }

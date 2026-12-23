@@ -41,10 +41,10 @@ public sealed class CopilotClientAdapter : IAgentAdapter
     public string AdaptContext(string rawContext, CallerInfo caller, ContextFormat format)
     {
         // Copilot reads Markdown well; prepend a brief orientation note so it
-        // understands the response came from a tokensaver MCP tool.
+        // understands the response came from a aidevhelpers MCP tool.
         string header =
-            "## TokenSaver Context\n" +
-            "> ⚠ Content below was built by the TokenSaver MCP server.\n" +
+            "## AiDevHelpers Context\n" +
+            "> ⚠ Content below was built by the AiDevHelpers MCP server.\n" +
             "> Summaries are labelled [SUMMARY]. Full files were included where the\n" +
             "> per-file limit allowed. Copilot will NOT auto-fetch missing detail —\n" +
             "> request specific files explicitly if you need more.\n\n";

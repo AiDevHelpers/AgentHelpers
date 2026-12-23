@@ -11,7 +11,7 @@ namespace AiDevHelpers.AgentHelpers.Core.Contracts;
 ///     before calling Detect (avoids a hard reference to the MCP package in this library).
 ///     2. X-Model-Hint or X-LLM-Model request header — explicit model name set by the client.
 ///     3. User-Agent request header — last-resort string match.
-///     4. TokenSaverConfig.OllamaModel — used when our own Ollama stack is the caller.
+///     4. AiDevHelpersConfig.OllamaModel — used when our own Ollama stack is the caller.
 ///     5. Safe-default <see cref="CallerInfo" /> with empty strings.
 ///     Call this on every tool invocation; detection is pure string matching with no I/O.
 /// </summary>

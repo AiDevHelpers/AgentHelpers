@@ -5,6 +5,92 @@ using AiDevHelpers.AgentHelpers.OpenSource;
 
 namespace AiDevHelpers.AgentHelpers.Core.Tests;
 
+public sealed class ClaudeSessionInfoTests : IDisposable
+{
+    private readonly string _projectDir = Path.Combine(AppContext.BaseDirectory, "claude-session-tests", Guid.NewGuid().ToString("N"));
+
+    public ClaudeSessionInfoTests()
+    {
+        Directory.CreateDirectory(_projectDir);
+    }
+
+    public void Dispose()
+    {
+        Directory.Delete(_projectDir, recursive: true);
+    }
+
+    [Fact]
+    public void Get_NewestSession_ReturnsIdAndCustomTitle()
+    {
+        WriteTranscript("older", "{\"type\":\"user\"}");
+        Thread.Sleep(20);
+        WriteTranscript("newest", "{\"type\":\"user\"}");
+        WriteTitleFile("newest", "Bridge caller id");
+
+        var info = ClaudeSessionInfo.Get(_projectDir);
+
+        Assert.NotNull(info);
+        Assert.Equal("newest", info.SessionId);
+        Assert.Equal("Bridge caller id", info.Title);
+    }
+
+    [Fact]
+    public void Get_ExplicitSessionId_ReturnsThatSession()
+    {
+        WriteTranscript("older", "{\"type\":\"user\"}");
+        Thread.Sleep(20);
+        WriteTranscript("newest", "{\"type\":\"user\"}");
+        WriteTitleFile("older", "Old chat");
+
+        var info = ClaudeSessionInfo.Get(_projectDir, "older");
+
+        Assert.NotNull(info);
+        Assert.Equal("older", info.SessionId);
+        Assert.Equal("Old chat", info.Title);
+    }
+
+    [Fact]
+    public void Get_NoTitleFile_FallsBackToLastCustomTitleLineInTranscript()
+    {
+        WriteTranscript("abc", "{\"type\":\"custom-title\",\"customTitle\":\"First\",\"sessionId\":\"abc\"}\n{\"type\":\"custom-title\",\"customTitle\":\"Renamed\",\"sessionId\":\"abc\"}");
+
+        var info = ClaudeSessionInfo.Get(_projectDir, "abc");
+
+        Assert.NotNull(info);
+        Assert.Equal("Renamed", info.Title);
+    }
+
+    [Fact]
+    public void Get_NoTitleAnywhere_ReturnsNullTitle()
+    {
+        WriteTranscript("abc", "{\"type\":\"user\"}");
+
+        var info = ClaudeSessionInfo.Get(_projectDir, "abc");
+
+        Assert.NotNull(info);
+        Assert.Null(info.Title);
+    }
+
+    [Fact]
+    public void Get_NoTranscripts_ReturnsNull()
+    {
+        Assert.Null(ClaudeSessionInfo.Get(_projectDir));
+    }
+
+    private void WriteTranscript(string sessionId, string content)
+    {
+        File.WriteAllText(Path.Combine(_projectDir, sessionId + ".jsonl"), content + "\n");
+    }
+
+    private void WriteTitleFile(string sessionId, string title)
+    {
+        var folder = Path.Combine(_projectDir, sessionId);
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "custom-title.json"), "{\"customTitle\":\"" + title + "\"}");
+    }
+}
+
+
 public class VariantDetectionTests
 {
     [Theory]

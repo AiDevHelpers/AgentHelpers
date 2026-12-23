@@ -245,7 +245,9 @@ public record ContextFormat
     ///     (the model format) and overlays the client-application-specific properties
     ///     from <paramref name="clientFormat" />.
     ///     Client properties: <see cref="WillAskForMissingContext" />, <see cref="PerFileTokenLimit" />.
-    ///     All other properties (XML tags, system-prompt support, CoT, token budget, etc.)
+    ///     <see cref="ContextTokenBudget" /> is the lower of the two, unless the client format is
+    ///     <see cref="Default" /> (no client matched).
+    ///     All other properties (XML tags, system-prompt support, CoT, etc.)
     ///     are taken from the model format (<c>this</c>).
     /// </summary>
     public ContextFormat WithClientOverrides(ContextFormat clientFormat)
@@ -253,6 +255,9 @@ public record ContextFormat
         return this with
         {
             WillAskForMissingContext = clientFormat.WillAskForMissingContext,
+            ContextTokenBudget = ReferenceEquals(clientFormat, Default)
+                ? ContextTokenBudget
+                : Math.Min(ContextTokenBudget, clientFormat.ContextTokenBudget),
             PerFileTokenLimit = MergePerFileTokenLimit(PerFileTokenLimit, clientFormat.PerFileTokenLimit)
         };
     }

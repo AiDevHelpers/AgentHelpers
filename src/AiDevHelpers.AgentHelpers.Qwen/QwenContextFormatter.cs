@@ -2,6 +2,7 @@ using AiDevHelpers.AgentHelpers.Core.Models;
 using AiDevHelpers.AgentHelpers.Core.Services;
 
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace AiDevHelpers.AgentHelpers.Qwen;
 
@@ -23,8 +24,22 @@ namespace AiDevHelpers.AgentHelpers.Qwen;
 ///     {self-check instruction}
 ///     Chain-of-thought instructions are omitted for Qwen3 and Qwen3Thinking variants.
 /// </summary>
-internal static class QwenContextFormatter
+internal static partial class QwenContextFormatter
 {
+    private const RegexOptions WordOptions = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+
+    [GeneratedRegex(@"\b(fix(es|ed|ing)?|bugs?|errors?|implement(s|ed|ing|ation)?|writ(e|es|ing)|add(s|ed|ing)?)\b", WordOptions)]
+    private static partial Regex CodeWords();
+
+    [GeneratedRegex(@"\b(explain(s|ed|ing)?|explanation|what|how|why|describe(s|d)?)\b", WordOptions)]
+    private static partial Regex ExplainWords();
+
+    [GeneratedRegex(@"\b(plan(s|ned|ning)?|design(s|ed|ing)?|architect(ure)?|structure(s|d)?)\b", WordOptions)]
+    private static partial Regex PlanWords();
+
+    [GeneratedRegex(@"\b(review(s|ed|ing)?|analy[sz](e|es|ed|ing|is)|check(s|ed|ing)?|audit(s|ed|ing)?)\b", WordOptions)]
+    private static partial Regex ReviewWords();
+
     public static string Format(string rawContext, QwenVariant variant, ContextFormat format)
     {
         ParsedContextParts parts = ContextPartParser.Split(rawContext);
@@ -58,14 +73,7 @@ internal static class QwenContextFormatter
         if (parts.History.Count > 0)
         {
             _ = sb.AppendLine("## Conversation History");
-            for (int i = 0; i < parts.History.Count; i++)
-            {
-                _ = sb.AppendLine(parts.History[i].Trim());
-                if (i < parts.History.Count - 1)
-                {
-                    _ = sb.AppendLine("\n---");
-                }
-            }
+            sb.AppendHistory(parts.History, "\n---");
 
             _ = sb.AppendLine();
         }
@@ -132,26 +140,22 @@ internal static class QwenContextFormatter
     /// </summary>
     private static string OutputSchemaHint(string prompt)
     {
-        if (prompt.Contains("fix", StringComparison.OrdinalIgnoreCase) || prompt.Contains("bug", StringComparison.OrdinalIgnoreCase) || prompt.Contains("error", StringComparison.OrdinalIgnoreCase) ||
-            prompt.Contains("implement", StringComparison.OrdinalIgnoreCase) || prompt.Contains("write", StringComparison.OrdinalIgnoreCase) || prompt.Contains("add", StringComparison.OrdinalIgnoreCase))
+        if (CodeWords().IsMatch(prompt))
         {
             return "Provide working code with a brief explanation of the changes made.";
         }
 
-        if (prompt.Contains("explain", StringComparison.OrdinalIgnoreCase) || prompt.Contains("what", StringComparison.OrdinalIgnoreCase) || prompt.Contains("how", StringComparison.OrdinalIgnoreCase) ||
-            prompt.Contains("why", StringComparison.OrdinalIgnoreCase) || prompt.Contains("describe", StringComparison.OrdinalIgnoreCase))
+        if (ExplainWords().IsMatch(prompt))
         {
             return "Provide a clear explanation grounded in the context above.";
         }
 
-        if (prompt.Contains("plan", StringComparison.OrdinalIgnoreCase) || prompt.Contains("design", StringComparison.OrdinalIgnoreCase) || prompt.Contains("architect", StringComparison.OrdinalIgnoreCase) ||
-            prompt.Contains("structure", StringComparison.OrdinalIgnoreCase))
+        if (PlanWords().IsMatch(prompt))
         {
             return "Provide a structured plan with numbered steps and rationale.";
         }
 
-        if (prompt.Contains("review", StringComparison.OrdinalIgnoreCase) || prompt.Contains("analyse", StringComparison.OrdinalIgnoreCase) || prompt.Contains("analyze", StringComparison.OrdinalIgnoreCase) ||
-            prompt.Contains("check", StringComparison.OrdinalIgnoreCase) || prompt.Contains("audit", StringComparison.OrdinalIgnoreCase))
+        if (ReviewWords().IsMatch(prompt))
         {
             return "Provide a structured analysis listing findings and recommendations.";
         }

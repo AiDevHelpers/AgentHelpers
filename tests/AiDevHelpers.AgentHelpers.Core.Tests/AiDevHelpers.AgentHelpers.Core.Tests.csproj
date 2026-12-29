@@ -23,6 +23,8 @@
     <ProjectReference Include="..\..\src\AiDevHelpers.AgentHelpers.Core\AiDevHelpers.AgentHelpers.Core.csproj" />
     <ProjectReference Include="..\..\src\AiDevHelpers.AgentHelpers.Anthropic\AiDevHelpers.AgentHelpers.Anthropic.csproj" />
     <ProjectReference Include="..\..\src\AiDevHelpers.AgentHelpers.DeepSeek\AiDevHelpers.AgentHelpers.DeepSeek.csproj" />
+    <ProjectReference Include="..\..\src\AiDevHelpers.AgentHelpers.Clients\AiDevHelpers.AgentHelpers.Clients.csproj" />
+    <ProjectReference Include="..\..\src\AiDevHelpers.AgentHelpers.Qwen\AiDevHelpers.AgentHelpers.Qwen.csproj" />
     <ProjectReference Include="..\..\src\AiDevHelpers.AgentHelpers.OpenSource\AiDevHelpers.AgentHelpers.OpenSource.csproj" />
   </ItemGroup>
 

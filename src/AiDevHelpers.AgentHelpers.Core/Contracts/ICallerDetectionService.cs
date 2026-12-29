@@ -19,7 +19,8 @@ public interface ICallerDetectionService
 {
     /// <summary>
     ///     Detects and returns a <see cref="CallerInfo" /> for the current request.
-    ///     Never throws; returns a default <see cref="CallerInfo" /> on any failure.
+    ///     Returns a default <see cref="CallerInfo" /> when reading or parsing headers fails
+    ///     (invalid operation, format or argument errors); other exceptions propagate.
     /// </summary>
     /// <param name="httpContext">The current HTTP context.</param>
     /// <param name="mcpClientName">

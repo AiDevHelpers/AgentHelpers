@@ -9,7 +9,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <PackageId>AiDevHelpers.AgentHelpers</PackageId>
-    <Description>Agent helpers (core, Anthropic, DeepSeek, OpenSource, Qwen) in one package. All helper assemblies are bundled.</Description>
+    <Description>Agent helpers (core, clients, Anthropic, DeepSeek, OpenSource, Qwen) in one package. All helper assemblies are bundled.</Description>
     <PackageTags>ai;agents;llm;helpers</PackageTags>
     <IsPackable>true</IsPackable>
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\AiDevHelpers.AgentHelpers.Core\AiDevHelpers.AgentHelpers.Core.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\AiDevHelpers.AgentHelpers.Anthropic\AiDevHelpers.AgentHelpers.Anthropic.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\AiDevHelpers.AgentHelpers.Clients\AiDevHelpers.AgentHelpers.Clients.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\AiDevHelpers.AgentHelpers.DeepSeek\AiDevHelpers.AgentHelpers.DeepSeek.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\AiDevHelpers.AgentHelpers.OpenSource\AiDevHelpers.AgentHelpers.OpenSource.csproj" PrivateAssets="all" />
     <ProjectReference Include="..\AiDevHelpers.AgentHelpers.Qwen\AiDevHelpers.AgentHelpers.Qwen.csproj" PrivateAssets="all" />

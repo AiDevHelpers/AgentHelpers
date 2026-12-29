@@ -1,7 +1,7 @@
 # AiDevHelpers.AgentHelpers
 
 Helpers that adapt AiDevHelpers's concise context to the AI model or client that will read it. The
-package is `AiDevHelpers.AgentHelpers`. It bundles five assemblies:
+package is `AiDevHelpers.AgentHelpers`. It bundles six assemblies:
 
 | Assembly | Purpose |
 |---|---|
@@ -9,7 +9,8 @@ package is `AiDevHelpers.AgentHelpers`. It bundles five assemblies:
 | `AiDevHelpers.AgentHelpers.Anthropic` | Claude Sonnet, Opus and Haiku formatting |
 | `AiDevHelpers.AgentHelpers.DeepSeek` | DeepSeek R1 and V3 formatting |
 | `AiDevHelpers.AgentHelpers.Qwen` | Qwen formatting |
-| `AiDevHelpers.AgentHelpers.OpenSource` | Llama, Mistral, Gemma, and the Copilot, Continue and Cursor client adapters |
+| `AiDevHelpers.AgentHelpers.OpenSource` | Llama, Mistral, Gemma |
+| `AiDevHelpers.AgentHelpers.Clients` | Copilot, Continue and Cursor client adapters |
 
 Namespaces match the assembly names: `AiDevHelpers.AgentHelpers.*`.
 

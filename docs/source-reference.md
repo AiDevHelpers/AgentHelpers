@@ -1,6 +1,6 @@
 # Source reference
 
-Reference for the public types in `src/`. The package bundles five projects:
+Reference for the public types in `src/`. The package bundles six projects:
 
 | Project | Role |
 | --- | --- |
@@ -8,7 +8,8 @@ Reference for the public types in `src/`. The package bundles five projects:
 | `AiDevHelpers.AgentHelpers.Anthropic` | Claude Sonnet, Opus, Haiku |
 | `AiDevHelpers.AgentHelpers.DeepSeek` | DeepSeek R1, V3, Coder |
 | `AiDevHelpers.AgentHelpers.Qwen` | Qwen 2.5, Qwen 3.x, QwQ |
-| `AiDevHelpers.AgentHelpers.OpenSource` | Llama, Mistral/Mixtral, Gemma, and client adapters for Continue, Copilot, and Cursor |
+| `AiDevHelpers.AgentHelpers.OpenSource` | Llama, Mistral/Mixtral, Gemma |
+| `AiDevHelpers.AgentHelpers.Clients` | Client adapters for Continue, Copilot, and Cursor |
 
 ## Flow
 
@@ -78,7 +79,7 @@ builder.Services
     .AddAdapter<OpenSourceAgentAdapter>();
 ```
 
-The client adapters in `OpenSource` (`ContinueClientAdapter`, `CopilotClientAdapter`, `CursorClientAdapter`) are not in the example above, so register them too if you want client-specific limits.
+The client adapters in `Clients` (`ContinueClientAdapter`, `CopilotClientAdapter`, `CursorClientAdapter`) are not in the example above, so register them too if you want client-specific limits.
 
 ## Model adapters
 
@@ -100,9 +101,9 @@ Variant rules:
 
 Each formatter exposes `public static string Format(string rawContext, <Variant> variant, ContextFormat format)`.
 
-## Client adapters (OpenSource)
+## Client adapters (Clients)
 
-Each client adapter is `AdapterKind.Client` with priority 90. It matches on `ClientName` (case-insensitive), returns a fixed format, and prepends a short header before trimming to the budget.
+Each client adapter is `AdapterKind.Client` with priority 90. It matches on `ClientName` (case-insensitive), returns a fixed format, and prepends a short header. The header counts against the token budget. The adapters do not split files; `PerFileTokenLimit` is for the host to apply.
 
 | Adapter | Matches | Format | Header note |
 | --- | --- | --- | --- |

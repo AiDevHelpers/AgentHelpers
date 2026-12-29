@@ -61,14 +61,7 @@ internal static class AnthropicContextFormatter
         if (parts.History.Count > 0)
         {
             _ = sb.AppendLine("<conversation_history>");
-            for (int i = 0; i < parts.History.Count; i++)
-            {
-                _ = sb.AppendLine(parts.History[i].Trim());
-                if (i < parts.History.Count - 1)
-                {
-                    _ = sb.AppendLine("---");
-                }
-            }
+            sb.AppendHistory(parts.History, "---");
 
             _ = sb.AppendLine("</conversation_history>");
             _ = sb.AppendLine();

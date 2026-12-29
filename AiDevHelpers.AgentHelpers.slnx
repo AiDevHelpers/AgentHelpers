@@ -10,6 +10,9 @@
   <Folder Name="/Anthropic/">
     <Project Path="src/AiDevHelpers.AgentHelpers.Anthropic/AiDevHelpers.AgentHelpers.Anthropic.csproj" />
   </Folder>
+  <Folder Name="/Clients/">
+    <Project Path="src/AiDevHelpers.AgentHelpers.Clients/AiDevHelpers.AgentHelpers.Clients.csproj" />
+  </Folder>
   <Folder Name="/DeepSeek/">
     <Project Path="src/AiDevHelpers.AgentHelpers.DeepSeek/AiDevHelpers.AgentHelpers.DeepSeek.csproj" />
   </Folder>

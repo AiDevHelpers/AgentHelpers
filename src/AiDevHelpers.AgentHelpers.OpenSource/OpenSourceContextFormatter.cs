@@ -145,14 +145,7 @@ internal static class OpenSourceContextFormatter
         if (parts.History.Count > 0)
         {
             _ = sb.AppendLine("## Conversation History");
-            for (int i = 0; i < parts.History.Count; i++)
-            {
-                _ = sb.AppendLine(parts.History[i].Trim());
-                if (i < parts.History.Count - 1)
-                {
-                    _ = sb.AppendLine("\n---");
-                }
-            }
+            sb.AppendHistory(parts.History, "\n---");
 
             _ = sb.AppendLine();
         }

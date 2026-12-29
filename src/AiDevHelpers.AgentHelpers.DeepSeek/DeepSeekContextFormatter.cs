@@ -77,14 +77,7 @@ internal static class DeepSeekContextFormatter
                 _ = sb.AppendLine();
             }
 
-            for (int i = 0; i < parts.History.Count; i++)
-            {
-                _ = sb.AppendLine(parts.History[i].Trim());
-                if (i < parts.History.Count - 1)
-                {
-                    _ = sb.AppendLine();
-                }
-            }
+            sb.AppendHistory(parts.History, "");
 
             _ = sb.AppendLine("[/CONTEXT]");
             _ = sb.AppendLine();
@@ -131,14 +124,7 @@ internal static class DeepSeekContextFormatter
         if (parts.History.Count > 0)
         {
             _ = sb.AppendLine("<history>");
-            for (int i = 0; i < parts.History.Count; i++)
-            {
-                _ = sb.AppendLine(parts.History[i].Trim());
-                if (i < parts.History.Count - 1)
-                {
-                    _ = sb.AppendLine("\n---");
-                }
-            }
+            sb.AppendHistory(parts.History, "\n---");
 
             _ = sb.AppendLine("</history>");
             _ = sb.AppendLine();

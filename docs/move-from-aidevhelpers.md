@@ -5,10 +5,10 @@ They ship as one NuGet package, `AiDevHelpers.AgentHelpers`.
 
 ## What changed
 
-- **Source:** the five projects moved unchanged at first. Namespaces were `AiDevHelpers.AgentHelpers.*` and
-  were later renamed to `AiDevHelpers.AgentHelpers.*`. Consumers must update their `using` directives.
+- **Source:** the projects moved unchanged at first. Namespaces were later renamed to
+  `AiDevHelpers.AgentHelpers.*`. Consumers must update their `using` directives.
 - **History:** this repo starts fresh. The AiDevHelpers commit history was not carried over.
-- **Packaging:** `src/AiDevHelpers.AgentHelpers` is the only packable project. It references the five
+- **Packaging:** `src/AiDevHelpers.AgentHelpers` is the only packable project. It references the six
   helper projects with `PrivateAssets="all"` and copies each helper DLL into `lib/net10.0/` through the
   `PackHelperAssemblies` target in `AiDevHelpers.AgentHelpers.csproj`. `SuppressDependenciesWhenPacking`
   keeps the nuspec free of project dependencies. The package also contains an empty
@@ -26,6 +26,6 @@ Local development needs the same source on each machine, with a PAT that has `re
 
 ## Publishing
 
-`.github/workflows/ci.yml` builds and packs on every push and PR. On pushes to `main` only, it pushes
+`.github/workflows/ci.yml` builds, tests and packs on every PR and on pushes to `main`. On pushes to `main` only, it pushes
 the `.nupkg` to GitHub Packages with `GITHUB_TOKEN`. To release, update `version.json` and merge to
 `main`.

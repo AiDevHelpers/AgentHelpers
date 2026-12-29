@@ -7,7 +7,7 @@ package is `AiDevHelpers.AgentHelpers`. It bundles six assemblies:
 |---|---|
 | `AiDevHelpers.AgentHelpers.Core` | Contracts, caller detection, adapter registry, context parsing, token estimates |
 | `AiDevHelpers.AgentHelpers.Anthropic` | Claude Sonnet, Opus and Haiku formatting |
-| `AiDevHelpers.AgentHelpers.DeepSeek` | DeepSeek R1 and V3 formatting |
+| `AiDevHelpers.AgentHelpers.DeepSeek` | DeepSeek R1, V3 and Coder formatting |
 | `AiDevHelpers.AgentHelpers.Qwen` | Qwen formatting |
 | `AiDevHelpers.AgentHelpers.OpenSource` | Llama, Mistral, Gemma |
 | `AiDevHelpers.AgentHelpers.Clients` | Copilot, Continue and Cursor client adapters |
@@ -51,8 +51,10 @@ HTTP request ──► CallerDetectionService ──► CallerInfo
 - **`ContextFormat`** is a record of presets, such as `AnthropicSonnet`, `DeepSeekR1` and `Cursor`.
   `ContextFormat.Default` is used when nothing matches.
 - **`ContextPartParser`** splits raw context into its parts: the optional summary, the optional
-  requested-files line, up to five history entries, and the final user prompt. Every formatter shares it.
+  requested-files line, the history entries, and the final user prompt. Every formatter shares it.
 - **`TokenEstimator`** estimates tokens, checks budgets, and trims text to a budget.
+- **`ContextBudget`** fits a context into the budget by section: oldest history goes first and the
+  user's prompt goes last.
 
 ## Usage
 
@@ -62,8 +64,8 @@ Register the library in the host's DI container:
 services.AddAgentHelpers(config.OllamaModel);
 ```
 
-`AddAgentHelpers` registers the caller detector, the registry and the default adapter. Each model or
-client adapter is registered with `AddAdapter<TAdapter>()`.
+`AddAgentHelpers` registers the caller detector and the registry, which supplies the default adapter.
+Register each model or client adapter with `AddAdapter<TAdapter>()`.
 
 ## Build
 
@@ -81,8 +83,8 @@ Versions come from `version.json` through Nerdbank.GitVersioning.
 dotnet test AiDevHelpers.AgentHelpers.slnx -c Release
 ```
 
-Tests live under `tests/` and use xUnit. `AiDevHelpers.AgentHelpers.Core.Tests` covers the token
-estimator.
+Tests live under `tests/` and use xUnit. `AiDevHelpers.AgentHelpers.Core.Tests` covers detection,
+parsing, budgeting and the adapters. `AiDevHelpers.AgentHelpers.Tests` covers repo standards.
 
 ## Branches
 
@@ -93,7 +95,7 @@ estimator.
 
 ## Publishing
 
-Every push and PR builds and packs. Pushes to `main` also publish the package to
+Every PR and every push to `main` builds, tests and packs. Pushes to `main` also publish the package to
 `https://nuget.pkg.github.com/AiDevHelpers/index.json`. Consumers need a PAT with `read:packages` for
 that feed.
 

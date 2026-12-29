@@ -205,7 +205,7 @@ public record ContextFormat
 
     /// <summary>
     ///     Advisory token budget for the total context block.
-    ///     CallerDetectionService trims content to stay under this limit.
+    ///     Adapters trim content to stay under this limit (see <see cref="Services.ContextBudget" />).
     ///     Uses chars/4 estimation — see <see cref="Services.TokenEstimator" />.
     /// </summary>
     public int ContextTokenBudget { get; init; } = 60_000;

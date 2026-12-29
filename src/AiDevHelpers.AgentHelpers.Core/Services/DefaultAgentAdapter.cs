@@ -26,6 +26,6 @@ internal sealed class DefaultAgentAdapter : IAgentAdapter
 
     public string AdaptContext(string rawContext, CallerInfo caller, ContextFormat format)
     {
-        return TokenEstimator.TrimToBudget(rawContext, format.ContextTokenBudget);
+        return ContextBudget.Fit(rawContext, format.ContextTokenBudget);
     }
 }

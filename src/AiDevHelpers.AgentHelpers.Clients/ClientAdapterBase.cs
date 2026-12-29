@@ -12,9 +12,6 @@ namespace AiDevHelpers.AgentHelpers.Clients;
 /// </summary>
 public abstract class ClientAdapterBase : IAgentAdapter
 {
-    // Covers the notice TokenEstimator.TrimToBudget appends, plus rounding.
-    private const int TrimNoticeTokens = 16;
-
     private readonly HashSet<string> _clientNames;
     private readonly ContextFormat _format;
     private readonly string _header;
@@ -49,7 +46,8 @@ public abstract class ClientAdapterBase : IAgentAdapter
             return full;
         }
 
-        int budget = format.ContextTokenBudget - TokenEstimator.Estimate(_header) - TrimNoticeTokens;
-        return _header + TokenEstimator.TrimToBudget(rawContext, Math.Max(0, budget));
+        // The extra token covers rounding when header and context are estimated separately.
+        int budget = format.ContextTokenBudget - TokenEstimator.Estimate(_header) - 1;
+        return _header + ContextBudget.Fit(rawContext, Math.Max(0, budget));
     }
 }

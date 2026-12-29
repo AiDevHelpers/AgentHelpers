@@ -12,7 +12,7 @@ public enum AnthropicVariant
 
     /// <summary>
     ///     Claude Opus — highest capability, larger context budget.
-    ///     Receives an additional &lt;guidance&gt; block with the agent type hint.
+    ///     Receives an additional &lt;guidance&gt; block.
     /// </summary>
     Opus,
 

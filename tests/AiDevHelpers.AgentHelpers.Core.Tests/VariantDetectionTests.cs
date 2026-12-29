@@ -20,6 +20,27 @@ public sealed class ClaudeSessionInfoTests : IDisposable
     }
 
     [Fact]
+    public void Get_SeesTitleAppendedAfterAnEarlierRead_WhileTheHostHoldsTheFile()
+    {
+        string path = Path.Combine(_projectDir, "live.jsonl");
+        using var host = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read);
+        Write("{\"type\":\"custom-title\",\"customTitle\":\"one\"}\n");
+        Assert.Equal("one", ClaudeSessionInfo.Get(_projectDir, "live")?.Title);
+
+        Write("{\"type\":\"custom-title\",\"customTitle\":");
+        Assert.Equal("one", ClaudeSessionInfo.Get(_projectDir, "live")?.Title);
+
+        Write("\"two\"}\n");
+        Assert.Equal("two", ClaudeSessionInfo.Get(_projectDir, "live")?.Title);
+
+        void Write(string text)
+        {
+            host.Write(System.Text.Encoding.UTF8.GetBytes(text));
+            host.Flush();
+        }
+    }
+
+    [Fact]
     public void Get_NewestSession_ReturnsIdAndCustomTitle()
     {
         WriteTranscript("older", "{\"type\":\"user\"}");

@@ -61,8 +61,9 @@ Reference for the public types in `src/`. The package bundles six projects:
   3. `User-Agent` header, matched against known model tokens
   4. The configured Ollama model name
   5. Empty default
-- **`ContextPartParser.Split(raw)`**: splits raw context on `\n\n` into `Summary`, `RequestedFiles`, `History`, and `Prompt`. The prompt is the last part. Returns a `ParsedContextParts` record.
+- **`ContextPartParser.Split(raw)`**: splits raw context on blank lines (not those inside a closed code fence) into `Summary`, `RequestedFiles`, `History`, and `Prompt`. The prompt is everything after `Prompt:`, or else the last part. A summary paragraph after the first is read as history. Returns a `ParsedContextParts` record.
 - **`TokenEstimator`**: `Estimate` (chars / 4), `FitsInBudget`, and `TrimToBudget`. `TrimToBudget` cuts at the last newline under the limit and appends `[...context trimmed to fit token budget...]`.
+- **`ContextBudget.Fit`**: what the adapters use to trim. Drops the oldest history first, then shortens the summary, the file list, and last the prompt, keeping the formatter's tags closed.
 - **`DefaultAgentAdapter`** (internal): priority `int.MinValue`, always matches, returns `ContextFormat.Default` and trims to budget.
 
 ### DI

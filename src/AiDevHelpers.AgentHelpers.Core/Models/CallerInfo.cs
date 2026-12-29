@@ -28,7 +28,7 @@ public record CallerInfo
 
     /// <summary>
     ///     Explicit model name hint — from X-Model-Hint header, X-LLM-Model header,
-    ///     or AiDevHelpersConfig.OllamaModel.  Lower-cased before storage.
+    ///     or AiDevHelpersConfig.OllamaModel.  Upper-cased before storage.
     ///     Examples: "claude-sonnet-4-6", "deepseek-r1", "qwen2.5-coder", "llama3.2"
     /// </summary>
     public string? ModelHint { get; init; }

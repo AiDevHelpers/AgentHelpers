@@ -1,4 +1,5 @@
 using AiDevHelpers.AgentHelpers.Anthropic;
+using AiDevHelpers.AgentHelpers.Clients;
 using AiDevHelpers.AgentHelpers.Core.Contracts;
 using AiDevHelpers.AgentHelpers.Core.Models;
 using AiDevHelpers.AgentHelpers.Core.Services;

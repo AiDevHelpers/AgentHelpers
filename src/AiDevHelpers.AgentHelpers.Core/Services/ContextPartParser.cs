@@ -40,7 +40,7 @@ public static partial class ContextPartParser
             raw = raw[..marker];
         }
 
-        string[] parts = raw.Split("\n\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        List<string> parts = Paragraphs(raw);
 
         string summary = "";
         string requestedFiles = "";
@@ -72,6 +72,45 @@ public static partial class ContextPartParser
         }
 
         return new ParsedContextParts(summary, requestedFiles, history, prompt);
+    }
+
+    /// <summary>Splits on blank lines, except those inside a closed code fence.</summary>
+    private static List<string> Paragraphs(string text)
+    {
+        MatchCollection fences = CodeFence().Matches(text);
+        List<string> paragraphs = [];
+        int start = 0;
+        int fence = 0;
+
+        for (int i = text.IndexOf("\n\n", StringComparison.Ordinal);
+             i >= 0;
+             i = text.IndexOf("\n\n", i + 2, StringComparison.Ordinal))
+        {
+            while (fence < fences.Count && fences[fence].Index + fences[fence].Length <= i)
+            {
+                fence++;
+            }
+
+            if (fence < fences.Count && fences[fence].Index < i)
+            {
+                continue;
+            }
+
+            Add(text[start..i]);
+            start = i + 2;
+        }
+
+        Add(text[start..]);
+        return paragraphs;
+
+        void Add(string paragraph)
+        {
+            string trimmed = paragraph.Trim();
+            if (trimmed.Length > 0)
+            {
+                paragraphs.Add(trimmed);
+            }
+        }
     }
 }
 

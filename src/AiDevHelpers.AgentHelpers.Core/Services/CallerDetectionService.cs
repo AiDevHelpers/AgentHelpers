@@ -41,6 +41,15 @@ public sealed partial class CallerDetectionService : ICallerDetectionService
 
     private const string ModelHintHeader = "X-Model-Hint";
     private const string LlmModelHeader = "X-LLM-Model";
+
+    // In priority order. Each keeps the suffix (e.g. "-r1", "-haiku-4-5") so variant detection still sees it.
+    private static readonly Regex[] ModelPatterns =
+    [
+        .. new[] { "claude", "sonnet", "opus", "haiku", "qwen", "deepseek", "llama", "mistral", "mixtral", "gemma" }
+            .Select(token => new Regex(
+                token + @"[a-z0-9._:\-]*",
+                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled))
+    ];
     private readonly string _configuredOllamaModel;
     private readonly ILogger<CallerDetectionService> _logger;
 
@@ -155,24 +164,16 @@ public sealed partial class CallerDetectionService : ICallerDetectionService
 
     private static string? ExtractModelFromUserAgent(string ua)
     {
-        string lower = ua.ToUpperInvariant();
-        string[] knownTokens =
-        [
-            "claude", "sonnet", "opus", "haiku",
-            "qwen",
-            "deepseek",
-            "llama", "mistral", "mixtral", "gemma"
-        ];
-        foreach (string token in knownTokens)
+        string upper = ua.ToUpperInvariant();
+        foreach (Regex pattern in ModelPatterns)
         {
-            // Keep the suffix (e.g. "-r1", "-haiku-4-5") so variant detection still sees it.
-            Match match = Regex.Match(lower, token + @"[a-z0-9._:\-]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            Match match = pattern.Match(upper);
             if (match.Success)
             {
                 return match.Value;
             }
         }
 
-        return lower;
+        return upper;
     }
 }

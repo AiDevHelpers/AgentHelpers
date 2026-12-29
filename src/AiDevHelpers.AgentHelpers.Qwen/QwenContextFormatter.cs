@@ -42,7 +42,12 @@ internal static partial class QwenContextFormatter
 
     public static string Format(string rawContext, QwenVariant variant, ContextFormat format)
     {
-        ParsedContextParts parts = ContextPartParser.Split(rawContext);
+        return ContextBudget.Fit(
+            ContextPartParser.Split(rawContext), format.ContextTokenBudget, p => Render(p, variant, format));
+    }
+
+    private static string Render(ParsedContextParts parts, QwenVariant variant, ContextFormat format)
+    {
         StringBuilder sb = new();
 
         // ── Role-priming ──────────────────────────────────────────────────────
@@ -110,8 +115,7 @@ internal static partial class QwenContextFormatter
                           "the context above. Correct any inaccuracies silently.");
         }
 
-        string result = sb.ToString().TrimEnd();
-        return TokenEstimator.TrimToBudget(result, format.ContextTokenBudget);
+        return sb.ToString().TrimEnd();
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

@@ -50,17 +50,17 @@ internal static class OpenSourceContextFormatter
     {
         ParsedContextParts parts = ContextPartParser.Split(rawContext);
 
-        return variant switch
+        return ContextBudget.Fit(parts, format.ContextTokenBudget, p => variant switch
         {
-            OpenSourceVariant.Mistral => FormatMistral(parts, format),
-            OpenSourceVariant.Gemma => FormatGemma(parts, format),
-            _ => FormatLlama(parts, format)
-        };
+            OpenSourceVariant.Mistral => FormatMistral(p),
+            OpenSourceVariant.Gemma => FormatGemma(p),
+            _ => FormatLlama(p)
+        });
     }
 
     // ── Llama ─────────────────────────────────────────────────────────────────
 
-    private static string FormatLlama(ParsedContextParts parts, ContextFormat format)
+    private static string FormatLlama(ParsedContextParts parts)
     {
         StringBuilder sb = new();
 
@@ -73,13 +73,12 @@ internal static class OpenSourceContextFormatter
 
         AppendMarkdownSections(sb, parts, false);
 
-        string result = sb.ToString().TrimEnd();
-        return TokenEstimator.TrimToBudget(result, format.ContextTokenBudget);
+        return sb.ToString().TrimEnd();
     }
 
     // ── Mistral ───────────────────────────────────────────────────────────────
 
-    private static string FormatMistral(ParsedContextParts parts, ContextFormat format)
+    private static string FormatMistral(ParsedContextParts parts)
     {
         StringBuilder sb = new();
 
@@ -89,13 +88,12 @@ internal static class OpenSourceContextFormatter
 
         AppendMarkdownSections(sb, parts, true);
 
-        string result = sb.ToString().TrimEnd();
-        return TokenEstimator.TrimToBudget(result, format.ContextTokenBudget);
+        return sb.ToString().TrimEnd();
     }
 
     // ── Gemma ─────────────────────────────────────────────────────────────────
 
-    private static string FormatGemma(ParsedContextParts parts, ContextFormat format)
+    private static string FormatGemma(ParsedContextParts parts)
     {
         // Gemma has no separate system message.
         // System role text goes first in the user turn, separated by "---".
@@ -106,8 +104,7 @@ internal static class OpenSourceContextFormatter
 
         AppendMarkdownSections(sb, parts, false);
 
-        string result = sb.ToString().TrimEnd();
-        return TokenEstimator.TrimToBudget(result, format.ContextTokenBudget);
+        return sb.ToString().TrimEnd();
     }
 
     // ── Shared section builder ────────────────────────────────────────────────

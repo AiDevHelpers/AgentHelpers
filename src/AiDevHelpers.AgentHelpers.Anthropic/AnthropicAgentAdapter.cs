@@ -1,5 +1,7 @@
 using AiDevHelpers.AgentHelpers.Core.Contracts;
 using AiDevHelpers.AgentHelpers.Core.Models;
+using System.Collections.Concurrent;
+using System.Text;
 using System.Text.Json;
 
 namespace AiDevHelpers.AgentHelpers.Anthropic;
@@ -10,6 +12,9 @@ namespace AiDevHelpers.AgentHelpers.Anthropic;
 /// </summary>
 public static class ClaudeSessionInfo
 {
+    // Per transcript: the bytes already scanned and the last title found in them.
+    private static readonly ConcurrentDictionary<string, (long Offset, string? Title)> TitleCache = new();
+
     /// <summary>
     ///     Returns the session in <paramref name="projectDir" />: the one named by <paramref name="sessionId" />,
     ///     or the newest transcript when it is null. Returns null when no transcript is found.
@@ -46,16 +51,54 @@ public static class ClaudeSessionInfo
             }
         }
 
-        string? title = null;
-        foreach (string line in File.ReadLines(transcript))
+        return ReadTranscriptTitle(transcript);
+    }
+
+    /// <summary>
+    ///     Returns the last title in the transcript. Transcripts are append-only and can be many MB,
+    ///     so each call reads only the lines added since the previous one.
+    /// </summary>
+    private static string? ReadTranscriptTitle(string transcript)
+    {
+        // The host may still hold the file open for writing.
+        using FileStream stream = new(transcript, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+
+        (long offset, string? title) = TitleCache.GetValueOrDefault(transcript);
+        if (offset > stream.Length)
         {
-            if (line.Contains("custom-title", StringComparison.Ordinal))
-            {
-                title = TryReadCustomTitle(line) ?? title;
-            }
+            (offset, title) = (0, null); // Replaced by a shorter file.
         }
 
-        return title;
+        stream.Position = offset;
+        byte[] chunk = new byte[81920];
+        using MemoryStream line = new();
+        int read;
+        while ((read = stream.Read(chunk)) > 0)
+        {
+            int start = 0;
+            int newline;
+            while ((newline = Array.IndexOf(chunk, (byte)'\n', start, read - start)) >= 0)
+            {
+                line.Write(chunk, start, newline - start);
+                offset += line.Length + 1;
+                title = TitleIn(line) ?? title;
+                line.SetLength(0);
+                start = newline + 1;
+            }
+
+            line.Write(chunk, start, read - start);
+        }
+
+        TitleCache[transcript] = (offset, title);
+
+        // An unterminated last line counts now but is read again, as it may still be growing.
+        return TitleIn(line) ?? title;
+    }
+
+    private static string? TitleIn(MemoryStream line)
+    {
+        string text = Encoding.UTF8.GetString(line.GetBuffer(), 0, (int)line.Length).TrimStart('\uFEFF');
+        return text.Contains("custom-title", StringComparison.Ordinal) ? TryReadCustomTitle(text) : null;
     }
 
     private static string? TryReadCustomTitle(string json)

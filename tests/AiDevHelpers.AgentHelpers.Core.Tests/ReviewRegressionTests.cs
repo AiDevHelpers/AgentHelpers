@@ -100,7 +100,7 @@ public class ReviewRegressionTests
     [Fact]
     public void Haiku_KeepsPreprocessorLinesAndShebangs()
     {
-        const string raw = "Prompt:\n```csharp\n#region A\n// gone\n#endregion\n```\n```bash\n#!/bin/sh\n# gone too\nls\n```";
+        const string raw = "```csharp\n#region A\n// gone\n#endregion\n```\n```bash\n#!/bin/sh\n# gone too\nls\n```\n\nPrompt:\nask";
 
         string result = new AnthropicAgentAdapter().AdaptContext(
             raw, new CallerInfo { ModelHint = "claude-haiku" }, ContextFormat.AnthropicHaiku);

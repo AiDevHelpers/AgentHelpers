@@ -27,6 +27,7 @@ public sealed partial class AgentAdapterRegistry
     private static partial void LogBothAdaptersResolved(ILogger logger, string model, string client, string callerClient, string callerModel);
 
     private readonly IReadOnlyList<IAgentAdapter> _adapters;
+    private readonly IReadOnlyList<IAgentAdapter> _modelsFirst;
     private readonly ILogger<AgentAdapterRegistry> _logger;
 
     public AgentAdapterRegistry(
@@ -35,6 +36,8 @@ public sealed partial class AgentAdapterRegistry
     {
         _logger = logger;
         _adapters = adapters.OrderByDescending(a => a.Priority).ToList();
+        // Stable sort: model adapters first, each kind still in priority order.
+        _modelsFirst = _adapters.OrderBy(a => a.Kind == AdapterKind.Model ? 0 : 1).ToList();
         DefaultAdapter = new DefaultAgentAdapter();
     }
 
@@ -47,8 +50,7 @@ public sealed partial class AgentAdapterRegistry
     /// </summary>
     public IAgentAdapter Resolve(CallerInfo caller)
     {
-        // Stable sort: model adapters first, each kind still in priority order.
-        foreach (IAgentAdapter adapter in _adapters.OrderBy(a => a.Kind == AdapterKind.Model ? 0 : 1))
+        foreach (IAgentAdapter adapter in _modelsFirst)
         {
             if (adapter.CanHandle(caller))
             {

@@ -29,13 +29,23 @@ internal static class AnthropicContextFormatter
 
     public static string Format(string rawContext, AnthropicVariant variant, ContextFormat format)
     {
-        // Apply Haiku pre-processing before splitting so line counts are already reduced
+        ParsedContextParts parts = ContextPartParser.Split(rawContext);
+
+        // Haiku trims the background only: the prompt may hold code the user is asking about.
         if (variant == AnthropicVariant.Haiku)
         {
-            rawContext = HaikuPreprocess(rawContext);
+            parts = parts with
+            {
+                Summary = HaikuPreprocess(parts.Summary),
+                History = [.. parts.History.Select(HaikuPreprocess)]
+            };
         }
 
-        ParsedContextParts parts = ContextPartParser.Split(rawContext);
+        return ContextBudget.Fit(parts, format.ContextTokenBudget, p => Render(p, variant));
+    }
+
+    private static string Render(ParsedContextParts parts, AnthropicVariant variant)
+    {
         StringBuilder sb = new();
 
         // ── Stable prefix (cache-eligible) ────────────────────────────────────
@@ -85,14 +95,13 @@ internal static class AnthropicContextFormatter
             _ = sb.AppendLine("</guidance>");
         }
 
-        string result = sb.ToString().TrimEnd();
-        return TokenEstimator.TrimToBudget(result, format.ContextTokenBudget);
+        return sb.ToString().TrimEnd();
     }
 
     // ── Haiku pre-processing ──────────────────────────────────────────────────
 
     /// <summary>
-    ///     Reduces token count for Haiku by:
+    ///     Reduces the token count of the summary and history (never the prompt) for Haiku by:
     ///     - Stripping single-line code comments (// …, # …) from inline code snippets
     ///     - Collapsing runs of 3+ blank lines to a single blank line
     ///     - Removing trailing whitespace per line

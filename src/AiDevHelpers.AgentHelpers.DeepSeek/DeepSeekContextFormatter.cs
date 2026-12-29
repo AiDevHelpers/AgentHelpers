@@ -38,17 +38,17 @@ internal static class DeepSeekContextFormatter
     {
         ParsedContextParts parts = ContextPartParser.Split(rawContext);
 
-        return variant switch
+        return ContextBudget.Fit(parts, format.ContextTokenBudget, p => variant switch
         {
-            DeepSeekVariant.R1 => FormatR1(parts, format),
-            DeepSeekVariant.Coder => FormatCoder(parts, format),
-            _ => FormatV3(parts, format)
-        };
+            DeepSeekVariant.R1 => FormatR1(p),
+            DeepSeekVariant.Coder => FormatCoder(p),
+            _ => FormatV3(p)
+        });
     }
 
     // ── R1 formatter — flat, no system prompt ─────────────────────────────────
 
-    private static string FormatR1(ParsedContextParts parts, ContextFormat format)
+    private static string FormatR1(ParsedContextParts parts)
     {
         // R1: everything goes into the user message body.
         // System prompt must be left empty by the caller — we signal this
@@ -86,13 +86,12 @@ internal static class DeepSeekContextFormatter
         // Task — state it directly, no "Please" or preamble
         _ = sb.Append(parts.Prompt.Trim());
 
-        string result = sb.ToString();
-        return TokenEstimator.TrimToBudget(result, format.ContextTokenBudget);
+        return sb.ToString();
     }
 
     // ── V3 formatter — XML sections, Markdown headers ────────────────────────
 
-    private static string FormatV3(ParsedContextParts parts, ContextFormat format)
+    private static string FormatV3(ParsedContextParts parts)
     {
         StringBuilder sb = new();
 
@@ -135,16 +134,15 @@ internal static class DeepSeekContextFormatter
         _ = sb.AppendLine(parts.Prompt.Trim());
         _ = sb.AppendLine("</instructions>");
 
-        string result = sb.ToString().TrimEnd();
-        return TokenEstimator.TrimToBudget(result, format.ContextTokenBudget);
+        return sb.ToString().TrimEnd();
     }
 
     // ── Coder formatter — V3 base + file path annotations ────────────────────
 
-    private static string FormatCoder(ParsedContextParts parts, ContextFormat format)
+    private static string FormatCoder(ParsedContextParts parts)
     {
         // Run V3 first, then post-process to annotate file paths in the context
-        string v3 = FormatV3(parts, format);
+        string v3 = FormatV3(parts);
         return AnnotateFilePaths(v3);
     }
 
@@ -189,6 +187,13 @@ internal static class DeepSeekContextFormatter
         (".sh", "bash")
     ];
 
+    // Built once: there are more patterns than the static Regex cache holds.
+    // The extension must end there, so ".js" does not match "data.json".
+    private static readonly (Regex Pattern, string Language)[] _extensionPatterns =
+        [.. _extensionLanguageMap.Select(e => (
+            new Regex(Regex.Escape(e.Extension) + @"(?!\w)", RegexOptions.IgnoreCase | RegexOptions.Compiled),
+            e.Language))];
+
     private static string InferLanguage(string codeBlock)
     {
         // Look for a path comment or extension hint in the first few lines.
@@ -201,10 +206,9 @@ internal static class DeepSeekContextFormatter
         IEnumerable<string> firstLines = codeBlock.Split('\n').Take(3);
         foreach (string line in firstLines)
         {
-            foreach ((string extension, string language) in _extensionLanguageMap)
+            foreach ((Regex pattern, string language) in _extensionPatterns)
             {
-                // The extension must end there, so ".js" does not match "data.json".
-                if (Regex.IsMatch(line, Regex.Escape(extension) + @"(?!\w)", RegexOptions.IgnoreCase))
+                if (pattern.IsMatch(line))
                 {
                     return language;
                 }

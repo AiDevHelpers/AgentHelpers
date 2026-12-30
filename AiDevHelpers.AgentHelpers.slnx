@@ -19,6 +19,10 @@
   <Folder Name="/OpenSource/">
     <Project Path="src/AiDevHelpers.AgentHelpers.OpenSource/AiDevHelpers.AgentHelpers.OpenSource.csproj" />
   </Folder>
+  <Folder Name="/LocalizationHelper/">
+    <Project Path="src/Helpers/LocalizationHelper/AiDevHelpers.Helpers.LocalizationHelper.csproj" />
+    <Project Path="tests/LocalizationHelper.Tests/AiDevHelpers.Helpers.LocalizationHelper.Tests.csproj" />
+  </Folder>
   <Folder Name="/Qwen/">
     <Project Path="src/AiDevHelpers.AgentHelpers.Qwen/AiDevHelpers.AgentHelpers.Qwen.csproj" />
   </Folder>
